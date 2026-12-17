@@ -15,4 +15,4 @@ resources:
 images:
   - name: guestbook
     newName: ghcr.io/glebvyshnyvetsky/guestbook-gitops
-    newTag: main-a7f0695
+    newTag: main-5b1a786
