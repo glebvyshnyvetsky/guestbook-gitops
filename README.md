@@ -11,7 +11,7 @@ This repository contains both the Python guestbook application source code and i
   - `static/` - Static files (CSS, JS, images)
 - `apps/guestbook/base/` - Kustomize configuration for deployment
   - `guestbook-*` - Main application manifests (deployment, service, configmap)
-  - `nginx-*` - Static file server manifests (deployment, service, configmap)  
+  - `nginx-*` - Static file server manifests (deployment, service, configmap)
   - `ingress.yaml` - Traefik ingress configuration (shared)
   - `cert-issuer.yaml` - SSL certificate issuer configuration
   - `kustomization.yaml` - Kustomize orchestration file
@@ -71,12 +71,13 @@ This repository contains both the Python guestbook application source code and i
 └──────────────────────────────┼──────────────────────────────┘
                                │
                     ☁️ Internet (HTTPS)
-                    gb-heg.duckdns.org
+                    guestbook-gleb.duckdns.org
 ```
 
 ## 📦 Detailed Component Structure
 
 ### **🐍 Guestbook Application**
+
 ```
 guestbook-deployment:
 ├── 📦 Container: guestbook
@@ -100,6 +101,7 @@ guestbook-deployment:
 ```
 
 ### **🌐 Nginx Static Server**
+
 ```
 nginx-static-deployment:
 ├── 🔄 Init Container (static-extractor):
@@ -117,6 +119,7 @@ nginx-static-deployment:
 ```
 
 ### **🐘 PostgreSQL Database**
+
 ```
 postgresql (Helm Chart):
 ├── 📊 Chart: bitnami/postgresql v12.12.10
@@ -130,6 +133,7 @@ postgresql (Helm Chart):
 ```
 
 ### **🔒 SSL/TLS Configuration**
+
 ```
 cert-manager setup:
 ├── 🏢 Issuer: letsencrypt-guestbook-issuer
@@ -137,7 +141,7 @@ cert-manager setup:
 │   ├── 🔗 ACME Server: Let's Encrypt v2
 │   └── 🛡️ Challenge: HTTP-01 via Traefik
 ├── 📜 Certificate: guestbook-tls-cert
-│   ├── 🌐 Domain: gb-heg.duckdns.org
+│   ├── 🌐 Domain: guestbook-gleb.duckdns.org
 │   ├── 🔄 Auto-renewal: Yes
 │   └── 🔐 Secret: guestbook-tls-cert
 └── 🌍 Ingress: TLS termination at Traefik
@@ -146,8 +150,9 @@ cert-manager setup:
 ## 🔄 Data Flow Explanation
 
 ### **📥 Request Flow (User → App)**
+
 ```
-1. 🌐 User visits https://gb-heg.duckdns.org/
+1. 🌐 User visits https://guestbook-gleb.duckdns.org/
 2. 🔒 DNS resolves to Traefik LoadBalancer
 3. 🔐 Traefik terminates SSL using guestbook-tls-cert
 4. 🛣️ Traefik routes based on path:
@@ -159,6 +164,7 @@ cert-manager setup:
 ```
 
 ### **📦 Static Files Flow**
+
 ```
 1. 🔄 Pod starts with init container
 2. 📦 Init container uses guestbook image
@@ -170,6 +176,7 @@ cert-manager setup:
 ```
 
 ### **💾 Database Connection Flow**
+
 ```
 1. 🐍 Guestbook app starts
 2. 🔍 Reads environment variables
@@ -193,6 +200,7 @@ The guestbook application uses these environment variables to connect to Postgre
 ## 🎓 GitOps Learning Concepts
 
 ### **What is GitOps?**
+
 GitOps is a deployment methodology that uses Git as the single source of truth for infrastructure and application configuration. Key principles:
 
 1. **📝 Declarative**: Everything is described declaratively (YAML manifests)
@@ -201,6 +209,7 @@ GitOps is a deployment methodology that uses Git as the single source of truth f
 4. **🏥 Observable**: Current state vs desired state is always visible
 
 ### **ArgoCD Workflow**
+
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   📱 Developer   │    │  🏭 GitHub      │    │  ☁️ Kubernetes   │
@@ -256,16 +265,19 @@ GitOps is a deployment methodology that uses Git as the single source of truth f
 ### **Why This Architecture?**
 
 #### **🔄 Separation of Concerns**
+
 - **Static Files**: Served by nginx (fast, cached, CDN-ready)
 - **Dynamic Content**: Handled by Python app (business logic)
 - **Data Storage**: PostgreSQL (ACID compliance, relationships)
 
 #### **📈 Scalability Benefits**
+
 - **Independent Scaling**: Each component scales based on load
 - **Resource Optimization**: nginx uses less resources than Python for static files
 - **Caching Strategy**: Static files cached at nginx level
 
 #### **🔐 Security Advantages**
+
 - **Namespace Isolation**: All components in dedicated namespace
 - **Secret Management**: Database credentials managed by Kubernetes
 - **TLS Termination**: SSL handled at ingress level
@@ -274,32 +286,37 @@ GitOps is a deployment methodology that uses Git as the single source of truth f
 ## Setup
 
 ### Prerequisites
+
 - ArgoCD installed and running
 - cert-manager installed for SSL/TLS certificates
 - Traefik ingress controller
-- DNS record pointing `gb-heg.duckdns.org` to your cluster
+- DNS record pointing `guestbook-gleb.duckdns.org` to your cluster
 
 ### Deployment Steps
 
 1. **Update Email in cert-issuer.yaml**:
+
    ```bash
    # Edit apps/guestbook/base/cert-issuer.yaml
    # Change: email: your-email@example.com
    ```
 
 2. **Update Repository Name in kustomization.yaml**:
+
    ```bash
    # Edit apps/guestbook/base/kustomization.yaml
-   # Change: ghcr.io/your-username/guestbook-gitops
+   # Change: ghcr.io/glebvyshnyvetsky/guestbook-gitops
    ```
 
 3. **Enable GitHub Actions**:
+
    ```bash
    # Make sure your repository has Actions enabled
    # The workflow will automatically trigger on pushes to src/
    ```
 
 4. **Apply ArgoCD applications**:
+
    ```bash
    kubectl apply -f argocd/app-of-apps.yaml
    ```
@@ -316,7 +333,7 @@ ArgoCD will automatically deploy PostgreSQL (via Helm), the guestbook applicatio
 
 The setup includes automatic SSL/TLS certificates via Let's Encrypt:
 
-- **Domain**: `gb-heg.duckdns.org`
+- **Domain**: `guestbook-gleb.duckdns.org`
 - **Issuer**: Let's Encrypt ACME HTTP-01 challenge
 - **Certificate**: Automatically managed by cert-manager
 - **Ingress**: Routes `/static` to nginx, everything else to guestbook app
@@ -324,6 +341,7 @@ The setup includes automatic SSL/TLS certificates via Let's Encrypt:
 ## PostgreSQL Configuration
 
 PostgreSQL is deployed directly as a Helm chart with these settings:
+
 - **Chart**: `bitnami/postgresql` version `12.12.10`
 - **Database**: `guestbook`
 - **Username**: `guestbook`
@@ -335,9 +353,11 @@ PostgreSQL is deployed directly as a Helm chart with these settings:
 Image tags are automatically updated by GitHub Actions from the source repository. The workflow updates the `apps/guestbook/base/kustomization.yaml` file with new image tags based on commit hashes.
 
 ### File Organization
+
 The base directory uses prefixed filenames for clarity:
+
 - **`guestbook-*`**: Main Python application resources
-- **`nginx-*`**: Static file server resources  
+- **`nginx-*`**: Static file server resources
 - **`cert-issuer.yaml`**: SSL certificate management
 - **`kustomization.yaml`**: Kustomize orchestration
 
@@ -357,7 +377,7 @@ kubectl apply -f argocd/app-of-apps.yaml
 kubectl get certificate guestbook-tls-cert -n guestbook
 kubectl describe certificate guestbook-tls-cert -n guestbook
 
-# Check issuer status  
+# Check issuer status
 kubectl get issuer letsencrypt-guestbook-issuer -n guestbook
 
 # Check all guestbook resources
@@ -367,6 +387,7 @@ kubectl get all -n guestbook
 ## 🔍 Troubleshooting SSL
 
 If the certificate doesn't get issued:
+
 ```bash
 # Check cert-manager logs
 kubectl logs -n cert-manager -l app=cert-manager
@@ -382,6 +403,7 @@ kubectl get challenges -n guestbook
 ## 🎯 Learning Exercises
 
 ### **Exercise 1: Understanding Resource Dependencies**
+
 ```bash
 # 1. Check what ArgoCD creates first
 kubectl get applications -n argocd
@@ -394,6 +416,7 @@ kubectl exec -n guestbook deployment/guestbook -- nslookup postgresql
 ```
 
 ### **Exercise 2: Scaling and Load Testing**
+
 ```bash
 # Scale nginx independently
 kubectl scale deployment nginx-static -n guestbook --replicas=3
@@ -406,6 +429,7 @@ kubectl top pods -n guestbook
 ```
 
 ### **Exercise 3: SSL Certificate Lifecycle**
+
 ```bash
 # Check certificate details
 kubectl get certificate guestbook-tls-cert -n guestbook -o yaml
@@ -419,6 +443,7 @@ kubectl describe certificate guestbook-tls-cert -n guestbook
 ```
 
 ### **Exercise 4: GitOps Workflow Testing**
+
 ```bash
 # 1. Make a change to image tag in kustomization.yaml
 # 2. Commit and push to Git
@@ -432,6 +457,7 @@ kubectl describe application guestbook -n argocd
 ## 📚 Additional Resources
 
 ### **Kubernetes Concepts Used**
+
 - **Deployments**: Rolling updates, replica management
 - **Services**: Service discovery, load balancing
 - **Ingress**: HTTP routing, TLS termination
@@ -441,6 +467,7 @@ kubectl describe application guestbook -n argocd
 - **Init Containers**: Setup tasks before main container
 
 ### **Tools and Technologies**
+
 - **ArgoCD**: GitOps continuous delivery
 - **Kustomize**: Kubernetes configuration management
 - **Helm**: Package manager for Kubernetes
@@ -450,6 +477,7 @@ kubectl describe application guestbook -n argocd
 - **nginx**: High-performance web server
 
 ### **Best Practices Demonstrated**
+
 - **🏗️ Infrastructure as Code**: Everything defined in YAML
 - **🔄 GitOps Workflow**: Git as single source of truth
 - **📦 Container Security**: Non-root containers, resource limits
@@ -473,13 +501,14 @@ kubectl describe application guestbook -n argocd
 Your Flask application should implement these endpoints for proper Kubernetes health checking:
 
 ### **Required Endpoints**
+
 ```python
 @app.route('/health')
 def health_check():
     # Liveness probe - is the app running?
     return {"status": "healthy"}, 200
 
-@app.route('/ready') 
+@app.route('/ready')
 def readiness_check():
     # Readiness probe - can the app serve traffic?
     # Should check database connectivity
@@ -487,6 +516,7 @@ def readiness_check():
 ```
 
 ### **Health Check Flow**
+
 1. **Startup Probe**: Kubernetes waits up to 30 seconds for app to start
 2. **Liveness Probe**: Kubernetes restarts container if /health fails
 3. **Readiness Probe**: Kubernetes stops sending traffic if /ready fails

@@ -5,11 +5,11 @@ metadata:
   namespace: guestbook
 spec:
   acme:
-    email: your-email@he-arc.ch # <--- CHANGE THIS
+    email: gleb.vyshnyvetsky@he-arc.ch # <--- CHANGE THIS
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-guestbook-issuer-account-key
     solvers:
-    - http01:
-        ingress:
-          class: traefik
+      - http01:
+          ingress:
+            class: traefik

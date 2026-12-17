@@ -7,26 +7,26 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: gb-heg.duckdns.org
-    http:
-      paths:
-      # Static files served by nginx
-      - path: /static
-        pathType: Prefix
-        backend:
-          service:
-            name: nginx-static-service
-            port:
-              number: 80
-      # All other requests go to the main app
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: guestbook-service
-            port:
-              number: 80
+    - host: guestbook-gleb.duckdns.org
+      http:
+        paths:
+          # Static files served by nginx
+          - path: /static
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-static-service
+                port:
+                  number: 80
+          # All other requests go to the main app
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: guestbook-service
+                port:
+                  number: 80
   tls:
-  - hosts:
-    - gb-heg.duckdns.org
-    secretName: guestbook-tls-cert
+    - hosts:
+        - guestbook-gleb.duckdns.org
+      secretName: guestbook-tls-cert
